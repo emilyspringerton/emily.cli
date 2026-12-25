@@ -1,3 +1,10 @@
+## 2026-12-25
+
+- fix(backlog compress): GOLDEN.md stopped at the first INTAKE QUEUE and only matched "SECTION n:" headers, so it missed every newer section and had no size cap (~10k tokens on today's backlog). Now reads all sections, newest founder direction first, within 1200 tokens; skips items on hold and lists what waits on the founder.
+- fix(backlog archive): deleted finished items in sections after the intake queue, and the notes under every finished item, without saving them. Now everything it removes goes to DONE.md (test: `TestArchive_losesNothing`).
+- feat(backlog dedupe): moves intake items that repeat another item (same observation timestamp and opening words) to `EMILY/docs/archive/`, word for word.
+- fix(backlog curate): no longer adds an observation that is already in the backlog, even if the state file is lost, which is how ~1,500 repeats got in. (sess-20261225-1231-bcf1ed43)
+
 ## 2026-10-19
 
 - fix(coder): **recover tool calls the engine returns as text.** Found live on the vLLM engine (tool flags on): Qwen2.5-Coder sometimes answers with `<tools>{"name":..,"arguments":{..}}</tools>` instead of `<tool_call>`, which the hermes parser does not recognise, so `tool_calls` was null and the call sat in `content`. `extractToolCalls` recovers `<tool_call>`/`<tools>`/fenced/bare JSON for known tool names only. Verified end to end: a local IDUNA built from `main` + the real engine + `emily coder work -once` answered "which lines are the TODOs" with a real grep, and IDUNA recorded the user turn, the tool call and the reply.

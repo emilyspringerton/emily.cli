@@ -130,7 +130,9 @@ emily backlog curate --all       # pull everything uncurated
 emily backlog add <section> <item>       # append an item to a section
 emily backlog add-section <title>        # open a new SECTION
 emily backlog done <item-id>             # mark an item [x]
-emily backlog archive / compress         # DONE.md housekeeping
+emily backlog archive                    # move [x] items (with their notes) to DONE.md
+emily backlog compress                   # rebuild GOLDEN.md: newest direction first, about 1200 tokens
+emily backlog dedupe [--dry-run]         # move repeated intake items to docs/archive/, nothing deleted
 ```
 
 ### Changelog — per-repo CHANGELOG.md entries

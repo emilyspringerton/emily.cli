@@ -44,6 +44,8 @@ func RunBacklog(args []string) int {
 		return runBacklogArchive(args[1:])
 	case "compress":
 		return runBacklogCompress(args[1:])
+	case "dedupe":
+		return runBacklogDedupe(args[1:])
 	case "done":
 		return runBacklogDone(args[1:])
 	case "add":
@@ -51,7 +53,7 @@ func RunBacklog(args []string) int {
 	case "add-section":
 		return runBacklogAddSection(args[1:])
 	}
-	fmt.Fprintf(os.Stderr, "emily backlog: unknown subcommand %q — try: curate, promote, archive, compress, done, add, add-section\n", args[0])
+	fmt.Fprintf(os.Stderr, "emily backlog: unknown subcommand %q — try: curate, promote, archive, compress, dedupe, done, add, add-section\n", args[0])
 	return 1
 }
 
@@ -135,6 +137,10 @@ func runBacklogCurate(args []string) int {
 		return 0
 	}
 
+	// The state file has been lost before, and everything was curated a second time.
+	// The backlog itself (and what was archived from it) is the real record.
+	known := knownObsKeys(cfg.EmilyRoot)
+
 	// Read each obs and build backlog lines.
 	var results []curatedResult
 	for _, f := range toProcess {
@@ -161,13 +167,16 @@ func runBacklogCurate(args []string) int {
 			sanitizeBacklogLine(obs.Summary),
 			obs.Timestamp,
 			time.Now().UTC().Format("2006-01-02"))
+		if known[obsKey(line)] {
+			line = "" // already in the backlog: only repair the state file
+		}
 		results = append(results, curatedResult{
 			FileKey:     obsTimestamp(f),
 			Timestamp:   obs.Timestamp,
 			Summary:     obs.Summary,
 			BacklogLine: line,
 		})
-		if !*jsonOut {
+		if line != "" && !*jsonOut {
 			fmt.Printf("  + %s\n    %s\n\n", obs.Timestamp, truncate(obs.Summary, 80))
 		}
 	}
