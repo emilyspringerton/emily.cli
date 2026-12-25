@@ -7,13 +7,10 @@ flows through `emily` commands.
 ## Listening on
 
 CLI binary, no server port. Reads `IDUNA_BASE_URL` + `IDUNA_AGENT_SECRET` from env or
-`IDUNA/var/agent-secrets.env` (auto-discovered) — **but IDUNA itself now runs in Kubernetes**
-(GKE namespace `emily`, `svc/iduna`, no ingress), so from outside the cluster
-`IDUNA_BASE_URL=http://localhost:8080` only works after you
-`kubectl port-forward -n emily svc/iduna 8080:8080`, and the local `agent-secrets.env` this CLI
-auto-discovers can be stale — pull the current secret from the live pod
-(`kubectl exec -n emily deploy/iduna -- cat /app/var/agent-secrets.env`) if auth fails with
-`AGENT_AUTH_FAILED`. See root `CLAUDE.md`'s "Kubernetes Operations" section.
+`IDUNA/var/agent-secrets.env` (auto-discovered). **IDUNA has no server right now (2026-12-25)**, so
+commands that need it (`observe`, `apples`, `watch`, `agents`, `primetask`) will fail. The `backlog`,
+`session`, `context` and `gpt2` commands work without it; set `EMILY_ROOT` to your EMILY clone.
+See `EMILY/docs/WHERE_EMILY_LIVES.md`.
 
 ## Key Commands
 
@@ -104,7 +101,7 @@ append a row to `EMILY/context/golden-docs-index.md` so Emily Prime picks it up 
 ```
 Then commit and push EMILY:
 ```bash
-cd /home/fatbaby/EMILY && git add context/golden-docs-index.md && git commit -m "golden-index: add NAME" && git push
+cd ../EMILY && git add context/golden-docs-index.md && git commit -m "golden-index: add NAME" && git push
 ```
 
 ## README Reality — SAGA reconciliation (standing instruction, monorepo-wide)

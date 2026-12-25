@@ -1,5 +1,6 @@
 ## 2026-12-25
 
+- docs: CLAUDE.md no longer sends anyone to the dead GKE cluster; says which commands work without IDUNA. (sess-20261225-1231-bcf1ed43)
 - fix(backlog compress): GOLDEN.md stopped at the first INTAKE QUEUE and only matched "SECTION n:" headers, so it missed every newer section and had no size cap (~10k tokens on today's backlog). Now reads all sections, newest founder direction first, within 1200 tokens; skips items on hold and lists what waits on the founder.
 - fix(backlog archive): deleted finished items in sections after the intake queue, and the notes under every finished item, without saving them. Now everything it removes goes to DONE.md (test: `TestArchive_losesNothing`).
 - feat(backlog dedupe): moves intake items that repeat another item (same observation timestamp and opening words) to `EMILY/docs/archive/`, word for word.
